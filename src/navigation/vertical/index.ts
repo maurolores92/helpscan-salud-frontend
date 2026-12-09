@@ -1,0 +1,214 @@
+// ** Type import
+import { VerticalNavItemsType } from 'src/@core/layouts/types'
+
+const navigation = (): VerticalNavItemsType => {
+  return [
+    // ==========================================
+    // 1. GENERAL / PRINCIPAL
+    // ==========================================
+    {
+      title: 'Dashboard',
+      icon: 'tabler:layout-dashboard',
+      path: '/dashboards',
+      action: 'read',
+      subject: 'dashboard'
+    },
+
+    // ==========================================
+    // PACIENTES (EXCLUSIVO COMPAÑÍAS)
+    // ==========================================
+    {
+      sectionTitle: 'PACIENTES',
+      action: 'read',
+      subject: 'patients'
+    },
+    {
+      title: 'Pacientes',
+      icon: 'tabler:users-group',
+      path: '/patients',
+      action: 'read',
+      subject: 'patients'
+    },
+
+    // ==========================================
+    // EXPEDIENTES (EXCLUSIVO COMPAÑÍAS)
+    // ==========================================
+    {
+      sectionTitle: 'EXPEDIENTES',
+      action: 'read',
+      subject: 'case_files'
+    },
+    {
+      title: 'Expedientes',
+      icon: 'tabler:folders',
+      path: '/case-files',
+      action: 'read',
+      subject: 'case_files'
+    },
+    {
+      title: 'Tipos de Prestación',
+      icon: 'tabler:list-check',
+      path: '/benefit-types',
+      action: 'read',
+      subject: 'benefit_types'
+    },
+    {
+      title: 'Tipos de Documento',
+      icon: 'tabler:file-certificate',
+      path: '/document-types',
+      action: 'read',
+      subject: 'benefit_types'
+    },
+
+    // ==========================================
+    // 2. GESTIÓN DOCUMENTAL (EXCLUSIVO COMPAÑÍAS)
+    // ==========================================
+    {
+      sectionTitle: 'GESTIÓN DOCUMENTAL',
+      action: 'read',
+      subject: 'documents'
+    },
+    {
+      title: 'Documentos',
+      icon: 'tabler:file-text',
+      path: '/documents',
+      action: 'read',
+      subject: 'documents'
+    },
+
+    // ==========================================
+    // 3. CANALES DE INGRESO (EXCLUSIVO COMPAÑÍAS)
+    // ==========================================
+    {
+      sectionTitle: 'CANALES DE INGRESO',
+      action: 'read',
+      subject: 'channels_section'
+    },
+    {
+      title: 'Impresoras HP y FTP',
+      icon: 'tabler:printer',
+      path: '/printers-ftp',
+      action: 'read',
+      subject: 'ftp_devices'
+    },
+    {
+      title: 'Correos Recibidos',
+      icon: 'tabler:mail-opened',
+      path: '/emails',
+      action: 'read',
+      subject: 'email_inbox'
+    },
+    {
+      title: 'Mensajes WhatsApp',
+      icon: 'tabler:brand-whatsapp',
+      path: '/whatsapp',
+      action: 'read',
+      subject: 'whatsapp_inbox'
+    },
+    {
+      title: 'Mensajes Telegram',
+      icon: 'tabler:brand-telegram',
+      path: '/telegram',
+      action: 'read',
+      subject: 'telegram_inbox'
+    },
+
+    // ==========================================
+    // 3. PLATAFORMA (EXCLUSIVO SUPER ADMIN)
+    // ==========================================
+    {
+      sectionTitle: 'PLATAFORMA',
+      action: 'manage',
+      subject: 'companies'
+    },
+    {
+      title: 'Compañías',
+      icon: 'tabler:building-community',
+      path: '/companies',
+      action: 'manage',
+      subject: 'companies'
+    },
+    {
+      title: 'Demos',
+      icon: 'tabler:presentation-analytics',
+      path: '/demos',
+      action: 'manage',
+      subject: 'demos'
+    },
+    {
+      title: 'Planes y Cupos',
+      icon: 'tabler:award',
+      path: '/plans',
+      action: 'manage',
+      subject: 'plans'
+    },
+    {
+      title: 'Permisos Globales',
+      icon: 'tabler:lock',
+      path: '/permissions',
+      action: 'manage',
+      subject: 'permissions'
+    },
+    {
+      title: 'Notificaciones',
+      icon: 'tabler:bell',
+      path: '/notifications',
+      action: 'manage',
+      subject: 'notifications'
+    },
+    {
+      title: 'Seguridad y Monitoreo',
+      icon: 'tabler:shield-check',
+      path: '/security',
+      action: 'manage',
+      subject: 'security'
+    },
+
+    // ==========================================
+    // 4. ADMINISTRACIÓN DE COMPAÑÍA & AUDITORÍA
+    // ==========================================
+    {
+      sectionTitle: 'ADMINISTRACIÓN',
+      action: 'read',
+      subject: 'admin_section'
+    },
+    {
+      title: 'Usuarios',
+      icon: 'tabler:users',
+      path: '/user',
+      action: 'read',
+      subject: 'users'
+    },
+    {
+      title: 'Roles',
+      icon: 'tabler:shield-lock',
+      path: '/roles',
+      action: 'read',
+      subject: 'roles'
+    },
+    {
+      title: 'Datos de la Empresa',
+      icon: 'tabler:building',
+      path: '/company-profile',
+      action: 'read',
+      subject: 'company_profile'
+    },
+    {
+      title: 'Auditoría',
+      icon: 'tabler:clipboard-list',
+      path: '/audit',
+      action: 'read',
+      subject: 'audits'
+    },
+
+    {
+      title: 'Configuración de Canales',
+      icon: 'tabler:plug-connected',
+      path: '/channels',
+      action: 'read',
+      subject: 'channels'
+    },
+  ]
+}
+
+export default navigation

@@ -1,0 +1,11 @@
+services:
+  front:
+    build: 
+      context: .
+      dockerfile: Dockerfile.prod
+    container_name: helpcopies_front
+    restart: unless-stopped
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-https://api-scan.helpcopies.com/api}

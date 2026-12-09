@@ -131,7 +131,7 @@ const ProfileSignature = () => {
       <CardHeader
         title='Firma'
         avatar={<Icon fontSize='1.25rem' icon='tabler:signature' />}
-        titleTypographyProps={{ sx: { color: 'text.primary' } }}
+        slotProps={{ title: { sx: { color: 'text.primary' } } }}
         sx={{ '& .MuiCardHeader-avatar': { mr: 3 } }}
         action={
           !editing && (

@@ -143,7 +143,7 @@ const DevicePushCard = () => {
                 Conexión no cifrada (HTTP)
               </Typography>
               <Typography variant='caption'>
-                Los navegadores móviles requieren HTTPS para activar notificaciones push. Para probarlas en tu celular en entorno de desarrollo, accede mediante un túnel seguro (HTTPS) o prueba directamente en computadora en <strong>localhost:3000</strong>.
+                Los navegadores móviles requieren HTTPS para activar notificaciones push. Para probarlas en tu celular en entorno de desarrollo, accede mediante un túnel seguro (HTTPS) o prueba directamente en computadora en <strong>localhost:3001</strong>.
               </Typography>
             </Alert>
           )}

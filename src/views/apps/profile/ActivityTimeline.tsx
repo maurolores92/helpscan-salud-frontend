@@ -130,7 +130,7 @@ const ActivityTimeline = ({ userId }: Props) => {
       <CardHeader
         title='Actividad reciente'
         sx={{ '& .MuiCardHeader-avatar': { mr: 3 } }}
-        titleTypographyProps={{ sx: { color: 'text.primary' } }}
+        slotProps={{ title: { sx: { color: 'text.primary' } } }}
         avatar={<Icon fontSize='1.25rem' icon='tabler:list-details' />}
       />
       <CardContent>

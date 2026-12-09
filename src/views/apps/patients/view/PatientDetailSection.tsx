@@ -32,7 +32,7 @@ const PatientDetailSection = ({ section, patient }: PatientDetailSectionProps) =
     <CardHeader
       title={section.title}
       avatar={<Icon icon={section.icon} fontSize={22} />}
-      titleTypographyProps={{ variant: 'h6' }}
+      slotProps={{ title: { variant: 'h6' } }}
     />
     <CardContent>
       <Grid container spacing={4}>

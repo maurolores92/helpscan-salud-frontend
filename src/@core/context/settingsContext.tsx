@@ -24,28 +24,12 @@ export type Settings = {
   navCollapsed: boolean
   themeColor: ThemeColor
   contentWidth: ContentWidth
-  layout?: 'vertical' | 'horizontal'
-  lastLayout?: 'vertical' | 'horizontal'
   verticalNavToggleType: VerticalNavToggle
   toastPosition?: 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'
 }
 
-export type PageSpecificSettings = {
-  skin?: Skin
-  mode?: Mode
-  appBar?: AppBar
-  footer?: Footer
-  navHidden?: boolean // navigation menu
-  appBarBlur?: boolean
-  direction?: Direction
-  navCollapsed?: boolean
-  themeColor?: ThemeColor
-  contentWidth?: ContentWidth
-  layout?: 'vertical' | 'horizontal'
-  lastLayout?: 'vertical' | 'horizontal'
-  verticalNavToggleType?: VerticalNavToggle
-  toastPosition?: 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'
-}
+export type PageSpecificSettings = Partial<Settings>
+
 export type SettingsContextValue = {
   settings: Settings
   saveSettings: (updatedSettings: Settings) => void
@@ -61,58 +45,48 @@ const initialSettings: Settings = {
   mode: themeConfig.mode,
   skin: themeConfig.skin,
   footer: themeConfig.footer,
-  layout: themeConfig.layout,
-  lastLayout: themeConfig.layout,
+  appBar: themeConfig.appBar,
   direction: themeConfig.direction,
   navHidden: themeConfig.navHidden,
   appBarBlur: themeConfig.appBarBlur,
   navCollapsed: themeConfig.navCollapsed,
   contentWidth: themeConfig.contentWidth,
   toastPosition: themeConfig.toastPosition,
-  verticalNavToggleType: themeConfig.verticalNavToggleType,
-  appBar: themeConfig.layout === 'horizontal' && themeConfig.appBar === 'hidden' ? 'fixed' : themeConfig.appBar
+  verticalNavToggleType: themeConfig.verticalNavToggleType
 }
 
-const staticSettings = {
-  appBar: initialSettings.appBar,
-  footer: initialSettings.footer,
-  layout: initialSettings.layout,
-  navHidden: initialSettings.navHidden,
-  lastLayout: initialSettings.lastLayout,
-  toastPosition: initialSettings.toastPosition,
-  contentWidth: themeConfig.contentWidth
-}
+/**
+ * Preferencias que el usuario puede cambiar desde la UI y que se guardan en el navegador:
+ * el modo claro/oscuro (ModeToggler) y el menú colapsado (botón del encabezado del menú).
+ * El resto (skin, color, dirección, etc.) sale siempre de themeConfig: antes se editaba desde
+ * el Customizer, que se eliminó, así que se ignoran los valores que hayan quedado guardados.
+ */
+type PersistedSettings = Pick<Settings, 'mode' | 'navCollapsed'>
 
-const restoreSettings = (): Settings | null => {
-  let settings = null
+const SETTINGS_STORAGE_KEY = 'settings'
 
+const restoreSettings = (): Settings => {
   try {
-    const storedData: string | null = window.localStorage.getItem('settings')
+    const storedData = window.localStorage.getItem(SETTINGS_STORAGE_KEY)
+    if (!storedData) return initialSettings
 
-    if (storedData) {
-      settings = { ...JSON.parse(storedData), ...staticSettings }
-    } else {
-      settings = initialSettings
+    const stored = JSON.parse(storedData) as Partial<PersistedSettings>
+
+    return {
+      ...initialSettings,
+      mode: stored.mode ?? initialSettings.mode,
+      navCollapsed: typeof stored.navCollapsed === 'boolean' ? stored.navCollapsed : initialSettings.navCollapsed
     }
   } catch (err) {
     console.error(err)
-  }
 
-  return settings
+    return initialSettings
+  }
 }
 
-// set settings in localStorage
 const storeSettings = (settings: Settings) => {
-  const initSettings: Partial<Settings> = Object.assign({}, settings)
-
-  delete initSettings.appBar
-  delete initSettings.footer
-  delete initSettings.layout
-  delete initSettings.navHidden
-  delete initSettings.lastLayout
-  delete initSettings.toastPosition
-  delete initSettings.contentWidth
-  window.localStorage.setItem('settings', JSON.stringify(initSettings))
+  const persisted: PersistedSettings = { mode: settings.mode, navCollapsed: settings.navCollapsed }
+  window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(persisted))
 }
 
 // ** Create Context
@@ -120,17 +94,6 @@ export const SettingsContext = createContext<SettingsContextValue>({
   saveSettings: () => null,
   settings: initialSettings
 })
-
-/** En el layout horizontal no se admite el modo semi-oscuro ni la barra superior oculta. */
-const applyLayoutConstraints = (settings: Settings): Settings => {
-  if (settings.layout !== 'horizontal') return settings
-
-  return {
-    ...settings,
-    mode: settings.mode === 'semi-dark' ? 'light' : settings.mode,
-    appBar: settings.appBar === 'hidden' ? 'fixed' : settings.appBar
-  }
-}
 
 export const SettingsProvider = ({ children, pageSettings }: SettingsProviderProps) => {
   const isClient = useIsClient()
@@ -142,7 +105,7 @@ export const SettingsProvider = ({ children, pageSettings }: SettingsProviderPro
   const settings = useMemo(() => {
     const base = savedSettings ?? restoredSettings ?? initialSettings
 
-    return applyLayoutConstraints(pageSettings ? { ...base, ...pageSettings } : base)
+    return pageSettings ? { ...base, ...pageSettings } : base
   }, [savedSettings, restoredSettings, pageSettings])
 
   const saveSettings = (updatedSettings: Settings) => {

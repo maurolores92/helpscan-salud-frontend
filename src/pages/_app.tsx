@@ -177,7 +177,7 @@ const App = (props: ExtendedAppProps) => {
       <Provider store={store}>
       <CacheProvider value={emotionCache}>
         <Head>
-          <title>{`${themeConfig.templateName} Salud - Gestión de Historias Clínicas`}</title>
+          <title>{`${themeConfig.templateName} - Gestión de Historias Clínicas`}</title>
           <meta
             name='description'
             content='HelpScan Salud – Digitalización de historias clínicas y documentación médica: carga por web, multifunción, correo y WhatsApp, lectura con OCR e IA y armado de expedientes por prestación.'

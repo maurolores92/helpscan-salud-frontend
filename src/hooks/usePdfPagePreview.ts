@@ -3,11 +3,12 @@ import { useEffect, useState } from 'react'
 export const PREVIEW_ZOOM_LEVELS = [1, 1.5, 2] as const
 
 /** Hoja abierta en grande: navegación anterior / siguiente (también con ← →) y nivel de zoom. */
-export const usePagePreview = (pageCount: number) => {
+export const usePdfPagePreview = (pageCount: number) => {
   const [page, setPage] = useState<number | null>(null)
   const [zoomIndex, setZoomIndex] = useState(0)
 
-  const goTo = (target: number) => setPage(Math.min(Math.max(target, 1), pageCount))
+  // Si el PDF todavía está cargando (pageCount 0) se abre en la hoja pedida y se ajusta al cargar.
+  const goTo = (target: number) => setPage(Math.min(Math.max(target, 1), Math.max(pageCount, 1)))
   const previous = () => page !== null && goTo(page - 1)
   const next = () => page !== null && goTo(page + 1)
 
@@ -38,4 +39,4 @@ export const usePagePreview = (pageCount: number) => {
   }
 }
 
-export type PagePreviewState = ReturnType<typeof usePagePreview>
+export type PdfPagePreviewState = ReturnType<typeof usePdfPagePreview>

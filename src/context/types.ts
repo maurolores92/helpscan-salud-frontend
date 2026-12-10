@@ -39,7 +39,7 @@ export type UserDataType = {
   company?: string | UserCompanyInfoType | null
   branchId?: number | null
   lastLoginAt?: string | null
-  signature?: string | null
+  hasSignature?: boolean
   image?: string | null
   permissions?: string[]
 }

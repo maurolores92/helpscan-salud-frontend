@@ -1,3 +1,4 @@
+import type { DocumentSignatureInfo } from './documentSignatureTypes'
 import { CaseFileOutputMode } from './benefitCatalogTypes'
 
 export type CaseFileStatus = 'IN_PROGRESS' | 'COMPLETE'
@@ -51,6 +52,9 @@ export interface CaseFileAttachedDocument {
   pageCount: number | null
   status: string
   createdAt: string
+  /** Si tiene valor, el PDF está firmado electrónicamente y bloqueado. */
+  signedAt?: string | null
+  signatureInfo?: DocumentSignatureInfo | null
 }
 
 export interface CaseFileAttachment {

@@ -14,12 +14,14 @@ import PdfViewerModal from 'src/components/documents/PdfViewerModal'
 import { AbilityContext } from 'src/layouts/components/acl/Can'
 import { CaseFileChecklistItem, CaseFileDetail } from 'src/types/apps/caseFileTypes'
 import { useAttachedDocumentViewer } from '../hooks/useAttachedDocumentViewer'
+import { useAttachmentSigning } from '../hooks/useAttachmentSigning'
 import { useCaseFileAttachments } from '../hooks/useCaseFileAttachments'
 import { useCaseFileDetail } from '../hooks/useCaseFileDetail'
 import { useCaseFileGeneration } from '../hooks/useCaseFileGeneration'
 import CaseFileCompletionBanner from './CaseFileCompletionBanner'
 import CaseFileSummaryCard from './CaseFileSummaryCard'
 import ChecklistRequirementRow from './ChecklistRequirementRow'
+import AttachmentSignDialog from './AttachmentSignDialog'
 import ChecklistTableHeader from './ChecklistTableHeader'
 import LinkDocumentDialog from './LinkDocumentDialog'
 
@@ -30,7 +32,10 @@ interface CaseFileChecklistPanelProps {
 
 /** Checklist del expediente con carga de documentos, visor y confirmación al quitar. */
 const CaseFileChecklistPanel = ({ caseFile, reload }: CaseFileChecklistPanelProps) => {
-  const canEdit = useContext(AbilityContext).can('update', 'case_files')
+  const ability = useContext(AbilityContext)
+  const canEdit = ability.can('update', 'case_files')
+  const canSign = ability.can('sign', 'documents')
+  const attachmentSigning = useAttachmentSigning(reload)
   const attachments = useCaseFileAttachments(caseFile.id, caseFile.progress.isComplete, reload)
   const viewer = useAttachedDocumentViewer()
   const generation = useCaseFileGeneration(caseFile.id, reload)
@@ -48,6 +53,7 @@ const CaseFileChecklistPanel = ({ caseFile, reload }: CaseFileChecklistPanelProp
               key={item.requirementId}
               item={item}
               canEdit={canEdit}
+              canSign={canSign}
               busy={attachments.busyRequirementId === item.requirementId}
               onUpload={attachments.uploadAndAttach}
               onLinkExisting={setLinkTarget}
@@ -55,6 +61,7 @@ const CaseFileChecklistPanel = ({ caseFile, reload }: CaseFileChecklistPanelProp
               onRemove={(attachment, requirement) =>
                 attachments.requestDetach({ attachment, requirementName: requirement.documentTypeName })
               }
+              onSign={attachmentSigning.open}
             />
           ))}
         </Box>
@@ -71,6 +78,7 @@ const CaseFileChecklistPanel = ({ caseFile, reload }: CaseFileChecklistPanelProp
         }}
       />
       <PdfViewerModal open={Boolean(viewer.document)} document={viewer.document} onClose={viewer.close} />
+      <AttachmentSignDialog state={attachmentSigning} />
       <ConfirmActionDialog
         open={generation.confirmOpen}
         title='¿Generar los documentos del expediente?'

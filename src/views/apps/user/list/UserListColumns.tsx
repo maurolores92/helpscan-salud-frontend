@@ -56,7 +56,6 @@ const RowOptions = ({
   row,
   onEditClick,
   onChangePasswordClick,
-  onSignatureClick,
   onDeleteClick,
   onActivateClick
 }: {
@@ -64,7 +63,6 @@ const RowOptions = ({
   row: UsersType
   onEditClick: (row: UsersType) => void
   onChangePasswordClick: (row: UsersType) => void
-  onSignatureClick: (row: UsersType) => void
   onDeleteClick: (id: number | string) => void
   onActivateClick: (id: number | string) => void
 }) => {
@@ -112,18 +110,6 @@ const RowOptions = ({
         </Tooltip>
       )}
 
-      {canUpdate && (
-        <Tooltip title='Gestionar firma digital' arrow>
-          <IconButton
-            size='small'
-            onClick={() => onSignatureClick(row)}
-            sx={{ color: 'secondary.main' }}
-          >
-            <Icon icon='tabler:signature' fontSize={18} />
-          </IconButton>
-        </Tooltip>
-      )}
-
       {row.status === 'INACTIVE' ? (
         canUpdate && (
           <Tooltip title='Activar usuario' arrow>
@@ -156,7 +142,6 @@ const RowOptions = ({
 export const getColumns = (
   onEditClick: (row: UsersType) => void,
   onChangePasswordClick: (row: UsersType) => void,
-  onSignatureClick: (row: UsersType) => void,
   onDeleteClick: (id: number | string) => void,
   onActivateClick: (id: number | string) => void
 ): GridColDef[] => [
@@ -265,7 +250,7 @@ export const getColumns = (
       align: 'center',
       headerAlign: 'center',
       renderCell: ({ row }: CellType) => (
-        <RowOptions id={row.id} row={row} onEditClick={onEditClick} onChangePasswordClick={onChangePasswordClick} onSignatureClick={onSignatureClick} onDeleteClick={onDeleteClick} onActivateClick={onActivateClick} />
+        <RowOptions id={row.id} row={row} onEditClick={onEditClick} onChangePasswordClick={onChangePasswordClick} onDeleteClick={onDeleteClick} onActivateClick={onActivateClick} />
       )
     }
   ]

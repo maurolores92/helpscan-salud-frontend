@@ -10,7 +10,6 @@ import { RootState, AppDispatch } from 'src/store'
 import { UsersType } from 'src/types/apps/userTypes'
 import TableHeader from 'src/views/apps/user/list/TableHeader'
 import AddUserDrawer from 'src/views/apps/user/list/AddUserDrawer'
-import SignatureModal from 'src/views/apps/user/list/SignatureModal'
 import UserQuotaBanner from 'src/views/apps/user/list/UserQuotaBanner'
 import { getColumns } from 'src/views/apps/user/list/UserListColumns'
 
@@ -21,7 +20,6 @@ const UserListView = ({ companyId }: { companyId?: number }) => {
   const [editData, setEditData] = useState<UsersType | null>(null)
   const [confirmOpen, setConfirmOpen] = useState<boolean>(false)
   const [userIdToDelete, setUserIdToDelete] = useState<number | string | null>(null)
-  const [signatureOpen, setSignatureOpen] = useState<boolean>(false)
   const [showDeleted, setShowDeleted] = useState<boolean>(false)
   const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
 
@@ -64,13 +62,6 @@ const UserListView = ({ companyId }: { companyId?: number }) => {
     setAddUserOpen(true)
   }
 
-  const handleSignatureClick = (row: UsersType) => {
-    setEditData(row)
-    setSignatureOpen(true)
-  }
-
-  const toggleSignatureModal = () => setSignatureOpen(!signatureOpen)
-
   const handleDeleteClick = (id: number | string) => {
     setUserIdToDelete(id)
     setConfirmOpen(true)
@@ -106,7 +97,6 @@ const UserListView = ({ companyId }: { companyId?: number }) => {
   const columns = getColumns(
     handleEditClick,
     handleChangePasswordClick,
-    handleSignatureClick,
     handleDeleteClick,
     handleActivateClick
   )
@@ -153,12 +143,6 @@ const UserListView = ({ companyId }: { companyId?: number }) => {
         onCancel={handleCancelDelete}
       />
 
-      <SignatureModal
-        open={signatureOpen}
-        toggle={toggleSignatureModal}
-        userId={editData ? Number(editData.id) : null}
-        existingSignature={editData?.signature || null}
-      />
     </Grid>
   )
 }

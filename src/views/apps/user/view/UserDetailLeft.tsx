@@ -29,7 +29,6 @@ import { UsersType } from 'src/types/apps/userTypes'
 
 // ** Drawers
 import AddUserDrawer from 'src/views/apps/user/list/AddUserDrawer'
-import SignatureModal from 'src/views/apps/user/list/SignatureModal'
 
 interface Props {
   user: UsersType
@@ -68,7 +67,6 @@ const InfoRow = ({ icon, label, value }: InfoRowProps) => {
 
 const UserDetailLeft = ({ user, onUserUpdated }: Props) => {
   const [editOpen, setEditOpen] = useState(false)
-  const [signatureOpen, setSignatureOpen] = useState(false)
 
   const fullName = [user.name, user.lastName].filter(Boolean).join(' ') || user.fullName
   const userStatus = user.status?.toUpperCase()
@@ -140,35 +138,6 @@ const UserDetailLeft = ({ user, onUserUpdated }: Props) => {
                   />
                 </Box>
 
-                {/* Firma */}
-                {(user as any).signature && (
-                  <>
-                    <Divider sx={{ my: 4 }} />
-                    <Typography
-                      variant='body2'
-                      sx={{ mb: 3, color: 'text.disabled', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.8px' }}
-                    >
-                      Firma
-                    </Typography>
-                    <Box
-                      sx={{
-                        border: '1px solid',
-                        borderColor: 'divider',
-                        borderRadius: 1,
-                        p: 2,
-                        bgcolor: theme => theme.palette.mode === 'dark' ? 'grey.900' : 'grey.50',
-                        display: 'flex',
-                        justifyContent: 'center'
-                      }}
-                    >
-                      <img
-                        src={(user as any).signature}
-                        alt='Firma'
-                        style={{ maxWidth: '100%', maxHeight: 100, objectFit: 'contain' }}
-                      />
-                    </Box>
-                  </>
-                )}
               </Box>
             </CardContent>
 
@@ -179,13 +148,6 @@ const UserDetailLeft = ({ user, onUserUpdated }: Props) => {
                 onClick={() => setEditOpen(true)}
               >
                 Editar
-              </Button>
-              <Button
-                variant='outlined'
-                startIcon={<Icon icon='tabler:signature' />}
-                onClick={() => setSignatureOpen(true)}
-              >
-                Firma
               </Button>
             </CardActions>
           </Card>
@@ -199,13 +161,6 @@ const UserDetailLeft = ({ user, onUserUpdated }: Props) => {
         editData={user}
       />
 
-      {/* Modal de firma */}
-      <SignatureModal
-        open={signatureOpen}
-        toggle={() => setSignatureOpen(false)}
-        userId={user.id}
-        existingSignature={(user as any).signature ?? null}
-      />
     </>
   )
 }

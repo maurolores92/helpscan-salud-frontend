@@ -24,7 +24,6 @@ export type UsersType = {
   document?: string
   currentPlan: string
   avatarColor?: ThemeColor
-  signature?: string
   image?: string | null
   directPermissions?: any[]
   roleId?: number

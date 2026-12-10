@@ -7,17 +7,21 @@ import Typography from '@mui/material/Typography'
 import Icon from 'src/@core/components/icon'
 import PdfFilePickerIconButton from 'src/components/documents/PdfFilePickerIconButton'
 import { CaseFileAttachment, CaseFileChecklistItem } from 'src/types/apps/caseFileTypes'
+import type { SignTarget } from '../signableAttachments'
 import AttachedDocumentChip from './AttachedDocumentChip'
+import SignAttachmentButton from './SignAttachmentButton'
 import { CHECKLIST_GRID_COLUMNS } from './checklistTableLayout'
 
 interface ChecklistRequirementRowProps {
   item: CaseFileChecklistItem
   canEdit: boolean
+  canSign: boolean
   busy: boolean
   onUpload: (requirementId: number, files: File[]) => void
   onLinkExisting: (item: CaseFileChecklistItem) => void
   onView: (documentId: number) => void
   onRemove: (attachment: CaseFileAttachment, item: CaseFileChecklistItem) => void
+  onSign: (target: SignTarget) => void
 }
 
 const statusIcon = (item: CaseFileChecklistItem) => {
@@ -28,7 +32,7 @@ const statusIcon = (item: CaseFileChecklistItem) => {
 }
 
 /** Fila (una sola línea) de la documentación requerida: estado, tipo, requisito, documentos cargados y acciones. */
-const ChecklistRequirementRow = ({ item, canEdit, busy, onUpload, onLinkExisting, onView, onRemove }: ChecklistRequirementRowProps) => {
+const ChecklistRequirementRow = ({ item, canEdit, canSign, busy, onUpload, onLinkExisting, onView, onRemove, onSign }: ChecklistRequirementRowProps) => {
   const status = statusIcon(item)
   const canAddMore = canEdit && (item.allowMultiple || !item.isFulfilled)
 
@@ -74,7 +78,7 @@ const ChecklistRequirementRow = ({ item, canEdit, busy, onUpload, onLinkExisting
             <AttachedDocumentChip
               key={attachment.id}
               attachment={attachment}
-              canRemove={canEdit}
+              canRemove={canEdit && !attachment.document?.signedAt}
               onView={onView}
               onRemove={selected => onRemove(selected, item)}
             />
@@ -86,6 +90,7 @@ const ChecklistRequirementRow = ({ item, canEdit, busy, onUpload, onLinkExisting
           )}
         </Box>
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 1 }}>
+          {canSign && item.attachments.length > 0 && <SignAttachmentButton item={item} onSign={onSign} />}
           {canAddMore && (
             <>
               <PdfFilePickerIconButton

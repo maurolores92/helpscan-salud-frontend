@@ -177,6 +177,9 @@ const defineRulesFor = (
     if (permission === 'VIEW_DOCUMENTS' || permission === 'READ_DOCUMENTS') {
       can('read', 'documents')
     }
+    if (permission === 'SIGN_DOCUMENT') {
+      can('sign', 'documents')
+    }
     if (permission === 'QUERY_AI_DOCUMENTS') {
       can('read', 'ai_queries')
     }

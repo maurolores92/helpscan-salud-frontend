@@ -1,3 +1,5 @@
+import type { DocumentSignatureInfo } from './documentSignatureTypes'
+
 export type DocumentSource = 'APP_UPLOAD' | 'FTP' | 'EMAIL' | 'WHATSAPP' | 'TELEGRAM'
 
 export type DocumentStatus =
@@ -32,6 +34,9 @@ export interface DocumentItem {
   assignedPageCount?: number | string | null
   /** Hojas descartadas del lote (descarte lógico: el PDF no se modifica). */
   discardedPages?: number[] | null
+  /** Si tiene valor, el PDF está firmado electrónicamente y bloqueado. */
+  signedAt?: string | null
+  signatureInfo?: DocumentSignatureInfo | null
   source: DocumentSource
   sourceEmailId?: number | null
   ftpDeviceId?: number | null

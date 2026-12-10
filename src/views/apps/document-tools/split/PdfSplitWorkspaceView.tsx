@@ -9,7 +9,8 @@ import Grid from '@mui/material/Grid'
 import Link from 'next/link'
 import Icon from 'src/@core/components/icon'
 import { usePageGroupLookup } from './hooks/usePageGroupLookup'
-import { usePagePreview } from './hooks/usePagePreview'
+import { usePdfPagePreview } from 'src/hooks/usePdfPagePreview'
+import { useSplitSigning } from './hooks/useSplitSigning'
 import { useSplitWorkspace } from './hooks/useSplitWorkspace'
 import SplitCaseFilePicker from './SplitCaseFilePicker'
 import SplitDocumentTypesPanel from './SplitDocumentTypesPanel'
@@ -28,7 +29,8 @@ const PdfSplitWorkspaceView = ({ documentId, initialCaseFileId = null }: PdfSpli
   const workspace = useSplitWorkspace(documentId, initialCaseFileId)
   const { pdf, selection, groups, suggestion, typeNames, caseFile, save, discarded } = workspace
   const getPageGroup = usePageGroupLookup(groups.groups, groups.ownership, typeNames)
-  const preview = usePagePreview(pdf.pageCount)
+  const preview = usePdfPagePreview(pdf.pageCount)
+  const splitSigning = useSplitSigning(workspace, preview)
 
   if (!documentId) return <Alert severity='error'>Documento inválido</Alert>
 
@@ -108,7 +110,7 @@ const PdfSplitWorkspaceView = ({ documentId, initialCaseFileId = null }: PdfSpli
         />
       </Grid>
 
-      <SplitWorkspaceDialogs workspace={workspace} preview={preview} getPageGroup={getPageGroup} />
+      <SplitWorkspaceDialogs workspace={workspace} preview={preview} splitSigning={splitSigning} getPageGroup={getPageGroup} />
     </Grid>
   )
 }

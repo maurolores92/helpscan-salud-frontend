@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { ReactNode, useEffect, useRef, useState } from 'react'
 import Box from '@mui/material/Box'
 import CircularProgress from '@mui/material/CircularProgress'
 import type { PdfDocumentProxy } from 'src/lib/pdf/pdfjsLoader'
@@ -8,13 +8,15 @@ interface PdfPageCanvasProps {
   pageNumber: number
   /** Ancho visible en píxeles CSS. */
   width: number
+  /** Capa superpuesta a la hoja (ocupa exactamente su superficie), por ejemplo para ubicar una firma. */
+  children?: ReactNode
 }
 
 /**
  * Hoja de un PDF ya abierto con PDF.js, dibujada en alta resolución (respeta la densidad de
  * píxeles de la pantalla). Pensada para vistas ampliadas; para grillas usar `PdfPageThumbnail`.
  */
-const PdfPageCanvas = ({ pdf, pageNumber, width }: PdfPageCanvasProps) => {
+const PdfPageCanvas = ({ pdf, pageNumber, width, children }: PdfPageCanvasProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [renderedKey, setRenderedKey] = useState<string | null>(null)
   const [height, setHeight] = useState(Math.round(width * 1.3))
@@ -57,6 +59,7 @@ const PdfPageCanvas = ({ pdf, pageNumber, width }: PdfPageCanvasProps) => {
         </Box>
       )}
       <canvas ref={canvasRef} style={{ display: 'block', width: '100%', height: 'auto' }} aria-label={`Hoja ${pageNumber}`} />
+      {renderedKey === renderKey && children}
     </Box>
   )
 }

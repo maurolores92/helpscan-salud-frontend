@@ -112,14 +112,27 @@ export const changeUserPassword = createAsyncThunk(
   }
 )
 
-// ** Update User Signature
-export const updateUserSignature = createAsyncThunk(
-  'appUsers/updateUserSignature',
-  async ({ id, data }: { id: number | string; data: { signature: string | null } }, { getState, dispatch }: Redux) => {
-    const response = await apiConnector.put(`/users/${id}/signature`, data)
-    refreshUsersIfLoaded(getState, dispatch)
+// ** Firma del usuario logueado (data URL PNG o null)
+export const fetchMySignature = createAsyncThunk('appUsers/fetchMySignature', async (_: void, { rejectWithValue }) => {
+  try {
+    const response = await apiConnector.get<{ signature: string | null }>('/users/me/signature')
 
-    return response
+    return response?.signature ?? null
+  } catch (err: any) {
+    return rejectWithValue(extractApiErrorMessage(err, 'No se pudo cargar la firma'))
+  }
+})
+
+export const saveMySignature = createAsyncThunk(
+  'appUsers/saveMySignature',
+  async (signature: string | null, { rejectWithValue }) => {
+    try {
+      const response = await apiConnector.put('/users/me/signature', { signature })
+
+      return (response as { signature: string | null })?.signature ?? null
+    } catch (err: any) {
+      return rejectWithValue(extractApiErrorMessage(err, 'No se pudo guardar la firma'))
+    }
   }
 )
 

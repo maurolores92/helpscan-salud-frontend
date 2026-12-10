@@ -12,6 +12,7 @@ interface SplitPageGridProps {
   selected: number[]
   isSelected: (page: number) => boolean
   isDiscarded: (page: number) => boolean
+  isSigned: (page: number) => boolean
   showDiscarded: boolean
   getPageGroup: (page: number) => PageGroupInfo
   onToggle: (page: number, withRange: boolean) => void
@@ -22,7 +23,17 @@ interface SplitPageGridProps {
 }
 
 /** Grilla de hojas del lote: clic, Shift + clic, arrastre con el mouse y doble clic para ver en grande. */
-const SplitPageGrid = ({ pdf, pageCount, selected, isSelected, isDiscarded, showDiscarded, getPageGroup, ...handlers }: SplitPageGridProps) => {
+const SplitPageGrid = ({
+  pdf,
+  pageCount,
+  selected,
+  isSelected,
+  isDiscarded,
+  isSigned,
+  showDiscarded,
+  getPageGroup,
+  ...handlers
+}: SplitPageGridProps) => {
   const { containerRef, marquee, dragging, onPointerDown, onClickCapture } = useMarqueeSelection(selected, handlers.onSelectPages)
   const pages = Array.from({ length: pageCount }, (_, index) => index + 1).filter(page => showDiscarded || !isDiscarded(page))
 
@@ -52,6 +63,7 @@ const SplitPageGrid = ({ pdf, pageCount, selected, isSelected, isDiscarded, show
             pageNumber={page}
             selected={isSelected(page)}
             discarded={isDiscarded(page)}
+            signed={isSigned(page)}
             groupColor={group.color}
             groupLabel={group.label}
             onToggle={handlers.onToggle}

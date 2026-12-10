@@ -78,7 +78,7 @@ const ChecklistRequirementRow = ({ item, canEdit, canSign, busy, onUpload, onLin
             <AttachedDocumentChip
               key={attachment.id}
               attachment={attachment}
-              canRemove={canEdit && !attachment.document?.signedAt}
+              canRemove={canEdit}
               onView={onView}
               onRemove={selected => onRemove(selected, item)}
             />

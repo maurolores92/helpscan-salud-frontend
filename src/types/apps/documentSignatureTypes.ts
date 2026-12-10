@@ -1,9 +1,21 @@
-/** Firma electrónica de un documento (o heredada del lote firmado del que se separó). */
+/** Firma estampada en una hoja del PDF. */
+export interface PageSignature {
+  page: number
+  signerName: string
+  signerUserId: number | null
+  signedAt: string
+  /** Documento firmado del que se copió la hoja (al separar hojas o generar documentos). */
+  inheritedFromDocumentId?: number
+}
+
+/** Firmas electrónicas del documento. `signerName`/`signedAt` resumen la última firma. */
 export interface DocumentSignatureInfo {
   signerName: string
   signedAt: string
-  /** Hoja donde se estampó la firma. */
-  page: number
+  /** Firmas por hoja. Ausente en las firmas anteriores a la firma por hoja (usar `page`). */
+  pages?: PageSignature[]
+  /** @deprecated Hoja de la firma única, previo a la firma por hoja. */
+  page?: number
   /** SHA-256 del PDF sellado. */
   sha256: string
   certificateSubject: string
@@ -32,6 +44,8 @@ export interface SignDocumentResponse {
     signedAt: string
     signatureInfo: DocumentSignatureInfo
   }
-  /** Adjuntos de expedientes que pasaron a apuntar al documento firmado. */
+  /** Hojas firmadas en esta operación. */
+  signedPages: number[]
+  /** Adjuntos de expedientes que pasaron a apuntar al documento firmado (solo en la primera firma). */
   replacedAttachments: number
 }

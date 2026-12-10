@@ -12,28 +12,38 @@ import type { SignatureBox, SignaturePlacement, SignDocumentResponse } from 'src
 
 interface UseDocumentSigningParams {
   documentId: number | null
+  pageCount: number
   /** El visor está abierto: recién ahí se descarga la firma del usuario. */
   enabled: boolean
   onSigned: (result: SignDocumentResponse) => void
 }
 
+type PlacementsByPage = Record<number, SignatureBox>
+
 /**
- * Flujo "Agregar firma": ubicar la firma del usuario logueado sobre una hoja, confirmar y firmar.
+ * Flujo "Agregar firma": ubicar la firma del usuario logueado en una o varias hojas, confirmar y firmar.
  * Si el usuario todavía no tiene firma, primero se le pide que la dibuje.
  */
-export const useDocumentSigning = ({ documentId, enabled, onSigned }: UseDocumentSigningParams) => {
+export const useDocumentSigning = ({ documentId, pageCount, enabled, onSigned }: UseDocumentSigningParams) => {
   const dispatch = useDispatch<AppDispatch>()
   const { user } = useAuth()
   const mySignature = useMySignature(enabled)
   const imageAspect = useImageAspect(mySignature.signature)
   const [placing, setPlacing] = useState(false)
-  const [placement, setPlacement] = useState<SignaturePlacement | null>(null)
+  const [byPage, setByPage] = useState<PlacementsByPage>({})
   const [setupOpen, setSetupOpen] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
   const signerName = buildSignerName(user)
   const captionLines = useMemo(() => buildSignatureCaption(signerName, new Date()), [signerName])
+  const placements = useMemo<SignaturePlacement[]>(
+    () =>
+      Object.entries(byPage)
+        .map(([page, box]) => ({ page: Number(page), ...box }))
+        .sort((a, b) => a.page - b.page),
+    [byPage]
+  )
 
   const start = () => {
     if (mySignature.signature) {
@@ -52,18 +62,34 @@ export const useDocumentSigning = ({ documentId, enabled, onSigned }: UseDocumen
 
   const cancel = () => {
     setPlacing(false)
-    setPlacement(null)
+    setByPage({})
     setConfirmOpen(false)
   }
 
-  const placeOnPage = (page: number, box: SignatureBox) => setPlacement({ page, ...box })
+  const placeOnPage = (page: number, box: SignatureBox) => setByPage(current => ({ ...current, [page]: box }))
+
+  const removeFromPage = (page: number) =>
+    setByPage(current => Object.fromEntries(Object.entries(current).filter(([key]) => Number(key) !== page)))
+
+  /** Copia la firma de esta hoja, en la misma posición, a las hojas que todavía no tienen una. */
+  const repeatOnAllPages = (fromPage: number) =>
+    setByPage(current => {
+      const box = current[fromPage]
+      if (!box) return current
+      const filled: PlacementsByPage = {}
+      for (let page = 1; page <= pageCount; page++) filled[page] = current[page] ?? box
+
+      return filled
+    })
 
   const confirm = async () => {
-    if (!documentId || !placement) return
+    if (!documentId || !placements.length) return
     setSubmitting(true)
     try {
-      const result = await dispatch(signDocument({ documentId, placement })).unwrap()
-      toast.success('Documento firmado electrónicamente')
+      const result = await dispatch(signDocument({ documentId, placements })).unwrap()
+      toast.success(
+        placements.length === 1 ? 'Hoja firmada electrónicamente' : `${placements.length} hojas firmadas electrónicamente`
+      )
       cancel()
       onSigned(result)
     } catch (error) {
@@ -79,14 +105,18 @@ export const useDocumentSigning = ({ documentId, enabled, onSigned }: UseDocumen
     savingSignature: mySignature.saving,
     imageAspect,
     captionLines,
+    pageCount,
     placing,
-    placement,
+    placements,
+    placementOn: (page: number): SignatureBox | null => byPage[page] ?? null,
     setupOpen,
     confirmOpen,
     submitting,
     start,
     cancel,
     placeOnPage,
+    removeFromPage,
+    repeatOnAllPages,
     saveNewSignature,
     closeSetup: () => setSetupOpen(false),
     requestConfirm: () => setConfirmOpen(true),

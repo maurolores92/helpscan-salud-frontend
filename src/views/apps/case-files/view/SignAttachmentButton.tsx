@@ -7,7 +7,13 @@ import MenuItem from '@mui/material/MenuItem'
 import Tooltip from '@mui/material/Tooltip'
 import Icon from 'src/@core/components/icon'
 import type { CaseFileChecklistItem } from 'src/types/apps/caseFileTypes'
-import { describeUnsignableRow, getSignableAttachments, SignTarget, toSignTarget } from '../signableAttachments'
+import {
+  describeSignedPages,
+  describeUnsignableRow,
+  getSignableAttachments,
+  SignTarget,
+  toSignTarget
+} from '../signableAttachments'
 
 interface SignAttachmentButtonProps {
   item: CaseFileChecklistItem
@@ -51,7 +57,7 @@ const SignAttachmentButton = ({ item, onSign }: SignAttachmentButtonProps) => {
             <ListItemIcon>
               <Icon icon='tabler:file-type-pdf' fontSize={18} />
             </ListItemIcon>
-            <ListItemText primary={target.name} />
+            <ListItemText primary={target.name} secondary={describeSignedPages(target)} />
           </MenuItem>
         ))}
       </Menu>

@@ -4,6 +4,7 @@ import CircularProgress from '@mui/material/CircularProgress'
 import Icon from 'src/@core/components/icon'
 import { ConfirmActionDialog } from 'src/components/common/ConfirmActionDialog'
 import type { DocumentSigningState } from 'src/hooks/useDocumentSigning'
+import { formatPageList } from './pageSignatures'
 import SignaturePlacementLayer from './SignaturePlacementLayer'
 import SignatureSetupDialog from './SignatureSetupDialog'
 
@@ -11,8 +12,15 @@ interface SigningProps {
   signing: DocumentSigningState
 }
 
-/** Botones del visor: "Agregar firma" y, mientras se ubica, "Cancelar" / "Firmar documento". */
-export const DocumentSigningActions = ({ signing }: SigningProps) => {
+interface PageSigningProps extends SigningProps {
+  /** Hoja abierta en el visor. */
+  page: number | null
+}
+
+const pagesLabel = (pages: number[]) => `${pages.length === 1 ? 'la hoja' : 'las hojas'} ${formatPageList(pages)}`
+
+/** Botones del visor: "Agregar firma" y, mientras se ubica, "Cancelar" / "Repetir en todas" / "Firmar". */
+export const DocumentSigningActions = ({ signing, page }: PageSigningProps) => {
   if (!signing.placing) {
     return (
       <Button
@@ -26,49 +34,62 @@ export const DocumentSigningActions = ({ signing }: SigningProps) => {
     )
   }
 
+  const count = signing.placements.length
+  const canRepeat = page !== null && signing.pageCount > 1 && Boolean(signing.placementOn(page)) && count < signing.pageCount
+
   return (
     <>
       <Button color='secondary' onClick={signing.cancel}>
         Cancelar
       </Button>
+      {canRepeat && (
+        <Button startIcon={<Icon icon='tabler:copy' />} onClick={() => signing.repeatOnAllPages(page)}>
+          Repetir en todas las hojas
+        </Button>
+      )}
       <Button
         variant='contained'
-        disabled={!signing.placement}
+        disabled={!count}
         startIcon={<Icon icon='tabler:writing-sign' />}
         onClick={signing.requestConfirm}
       >
-        Firmar documento
+        {count > 1 ? `Firmar ${count} hojas` : 'Firmar'}
       </Button>
     </>
   )
 }
 
 /** Instrucción visible mientras se ubica la firma. */
-export const DocumentSigningNotice = ({ signing }: SigningProps) => {
+export const DocumentSigningNotice = ({ signing, page }: PageSigningProps) => {
   if (!signing.placing) return null
-  const { placement } = signing
+  const pages = signing.placements.map(placement => placement.page)
+  const onThisPage = page !== null && Boolean(signing.placementOn(page))
+
+  const message = !pages.length
+    ? 'Hacé clic en la hoja donde querés poner tu firma. Podés firmar varias hojas: pasá de hoja y volvé a hacer clic.'
+    : onThisPage
+      ? `Firma en ${pagesLabel(pages)}. Arrastrala para moverla, tirá de la esquina para agrandarla o quitala con la ✕.`
+      : `Firma en ${pagesLabel(pages)}. Hacé clic en esta hoja para firmarla también.`
 
   return (
     <Alert severity='info' icon={<Icon icon='tabler:pointer' />} sx={{ mb: 3 }}>
-      {placement
-        ? `Firma en la hoja ${placement.page}. Arrastrala para moverla o tirá de la esquina para agrandarla.`
-        : 'Hacé clic en la hoja donde querés poner tu firma.'}
+      {message}
     </Alert>
   )
 }
 
-/** Capa de la hoja abierta: muestra y permite mover la firma (solo mientras se ubica). */
+/** Capa de la hoja abierta: muestra y permite mover o quitar la firma (solo mientras se ubica). */
 export const DocumentSigningOverlay = ({ signing, page }: SigningProps & { page: number }) => {
   if (!signing.placing || !signing.signature || !signing.imageAspect) return null
-  const box = signing.placement?.page === page ? signing.placement : null
 
   return (
     <SignaturePlacementLayer
       signature={signing.signature}
       imageAspect={signing.imageAspect}
       captionLines={signing.captionLines}
-      box={box}
+      box={signing.placementOn(page)}
       onChange={next => signing.placeOnPage(page, next)}
+      onRemove={() => signing.removeFromPage(page)}
     />
   )
 }
@@ -84,8 +105,8 @@ export const DocumentSigningDialogs = ({ signing }: SigningProps) => (
     />
     <ConfirmActionDialog
       open={signing.confirmOpen}
-      title='¿Firmar el documento?'
-      content={`Se estampará tu firma en la hoja ${signing.placement?.page ?? ''} y el PDF quedará sellado: después no se podrá modificar, eliminar ni quitar de los expedientes. El original se conserva.`}
+      title={signing.placements.length > 1 ? `¿Firmar ${signing.placements.length} hojas?` : '¿Firmar la hoja?'}
+      content={`Se estampará tu firma en ${pagesLabel(signing.placements.map(placement => placement.page))} y el PDF quedará sellado. Las firmas no se pueden quitar; sí podés agregar más después.`}
       confirmText='Firmar'
       icon='tabler:signature'
       loading={signing.submitting}

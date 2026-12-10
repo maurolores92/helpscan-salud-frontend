@@ -8,9 +8,9 @@ interface LoadedPdf {
   error: string | null
 }
 
-/** Descarga el PDF de un documento y lo abre con PDF.js para renderizar sus hojas. */
-export const usePdfDocumentProxy = (documentId: number | null) => {
-  const { blobUrl, loading: loadingBlob } = useDocumentPdfBlob(documentId, Boolean(documentId))
+/** Descarga el PDF de un documento y lo abre con PDF.js para renderizar sus hojas (`revision` lo vuelve a descargar). */
+export const usePdfDocumentProxy = (documentId: number | null, revision = 0) => {
+  const { blobUrl, loading: loadingBlob } = useDocumentPdfBlob(documentId, Boolean(documentId), revision)
   const [loaded, setLoaded] = useState<LoadedPdf | null>(null)
 
   useEffect(() => {

@@ -7,6 +7,7 @@ import CardHeader from '@mui/material/CardHeader'
 import CircularProgress from '@mui/material/CircularProgress'
 import Grid from '@mui/material/Grid'
 import Link from 'next/link'
+import { getSignaturesOnPage } from 'src/components/signature/pageSignatures'
 import Icon from 'src/@core/components/icon'
 import { usePageGroupLookup } from './hooks/usePageGroupLookup'
 import { usePdfPagePreview } from 'src/hooks/usePdfPagePreview'
@@ -76,6 +77,7 @@ const PdfSplitWorkspaceView = ({ documentId, initialCaseFileId = null }: PdfSpli
             selected={selection.selected}
             isSelected={selection.isSelected}
             isDiscarded={discarded.isDiscarded}
+            isSigned={page => getSignaturesOnPage(workspace.document?.signatureInfo, page).length > 0}
             showDiscarded={discarded.showDiscarded}
             getPageGroup={getPageGroup}
             onToggle={selection.togglePage}

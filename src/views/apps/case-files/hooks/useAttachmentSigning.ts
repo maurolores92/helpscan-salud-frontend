@@ -6,7 +6,8 @@ import type { SignTarget } from '../signableAttachments'
 
 /**
  * "Agregar firma" desde la documentación requerida: abre el PDF del adjunto en el visor
- * y, al firmar, recarga el expediente (el documento firmado reemplaza al original).
+ * y, al firmar, recarga el expediente (la primera firma reemplaza al original por la copia firmada;
+ * las siguientes se suman a esa copia).
  */
 export const useAttachmentSigning = (reload: () => Promise<void>) => {
   const [target, setTarget] = useState<SignTarget | null>(null)
@@ -15,6 +16,7 @@ export const useAttachmentSigning = (reload: () => Promise<void>) => {
 
   const signing = useDocumentSigning({
     documentId: target?.documentId ?? null,
+    pageCount: pdf.pageCount,
     enabled: Boolean(target),
     // Al firmar, el flujo ya se cerró (signing.cancel): solo falta cerrar el visor y recargar.
     onSigned: () => {

@@ -1,5 +1,7 @@
 import { MouseEvent, useEffect, useRef, useState } from 'react'
 import Box from '@mui/material/Box'
+import IconButton from '@mui/material/IconButton'
+import Icon from 'src/@core/components/icon'
 import { useSignatureBoxDrag } from 'src/hooks/useSignatureBoxDrag'
 import type { SignatureBox } from 'src/types/apps/documentSignatureTypes'
 import { createBoxAt, LayerSize } from './signatureBoxGeometry'
@@ -12,6 +14,8 @@ interface SignaturePlacementLayerProps {
   /** Recuadro en esta hoja, o null si todavía no se ubicó acá. */
   box: SignatureBox | null
   onChange: (box: SignatureBox) => void
+  /** Quita la firma de esta hoja. */
+  onRemove: () => void
 }
 
 interface PlacedSignatureProps extends Omit<SignaturePlacementLayerProps, 'box'> {
@@ -20,7 +24,7 @@ interface PlacedSignatureProps extends Omit<SignaturePlacementLayerProps, 'box'>
   layerHeight: number
 }
 
-const PlacedSignature = ({ box, layerRef, layerHeight, imageAspect, onChange, ...content }: PlacedSignatureProps) => {
+const PlacedSignature = ({ box, layerRef, layerHeight, imageAspect, onChange, onRemove, ...content }: PlacedSignatureProps) => {
   const { moveHandlers, resizeHandlers } = useSignatureBoxDrag({ layerRef, box, imageAspect, onChange })
 
   return (
@@ -42,6 +46,26 @@ const PlacedSignature = ({ box, layerRef, layerHeight, imageAspect, onChange, ..
       }}
     >
       <SignatureStampPreview heightPx={box.height * layerHeight} {...content} />
+      <IconButton
+        size='small'
+        aria-label='Quitar la firma de esta hoja'
+        onPointerDown={event => event.stopPropagation()}
+        onClick={event => {
+          event.stopPropagation()
+          onRemove()
+        }}
+        sx={{
+          position: 'absolute',
+          top: -12,
+          right: -12,
+          p: 0.5,
+          bgcolor: 'error.main',
+          color: 'common.white',
+          '&:hover': { bgcolor: 'error.dark' }
+        }}
+      >
+        <Icon icon='tabler:x' fontSize={12} />
+      </IconButton>
       <Box
         {...resizeHandlers}
         aria-label='Cambiar el tamaño de la firma'

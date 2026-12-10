@@ -9,9 +9,10 @@ interface LoadedPdf {
 
 /**
  * Descarga el PDF de un documento como Blob y expone una URL local para previsualizarlo.
- * Libera la URL al cerrar o cambiar de documento.
+ * Libera la URL al cerrar o cambiar de documento. `revision` fuerza a volver a descargarlo
+ * (por ejemplo, después de firmarlo: el archivo cambia pero el documento es el mismo).
  */
-export const useDocumentPdfBlob = (documentId: number | null | undefined, enabled: boolean) => {
+export const useDocumentPdfBlob = (documentId: number | null | undefined, enabled: boolean, revision = 0) => {
   const [loaded, setLoaded] = useState<LoadedPdf | null>(null)
 
   useEffect(() => {
@@ -38,7 +39,7 @@ export const useDocumentPdfBlob = (documentId: number | null | undefined, enable
       if (currentUrl) URL.revokeObjectURL(currentUrl)
       setLoaded(null)
     }
-  }, [documentId, enabled])
+  }, [documentId, enabled, revision])
 
   const active = Boolean(enabled && documentId)
   const current = active && loaded?.documentId === documentId ? loaded : null

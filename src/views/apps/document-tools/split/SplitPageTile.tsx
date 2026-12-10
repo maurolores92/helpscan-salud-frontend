@@ -12,6 +12,8 @@ interface SplitPageTileProps {
   pageNumber: number
   selected: boolean
   discarded: boolean
+  /** La hoja tiene firma electrónica. */
+  signed: boolean
   groupColor: string | null
   groupLabel: string | null
   onToggle: (page: number, withRange: boolean) => void
@@ -30,7 +32,7 @@ const resolveFooter = (discarded: boolean, groupColor: string | null, groupLabel
  * Hoja seleccionable: miniatura, número, marca de selección (izquierda), acciones (derecha)
  * y color del grupo asignado. Doble clic la abre en grande. Las descartadas se ven atenuadas.
  */
-const SplitPageTile = ({ pdf, pageNumber, selected, discarded, groupColor, groupLabel, ...handlers }: SplitPageTileProps) => {
+const SplitPageTile = ({ pdf, pageNumber, selected, discarded, signed, groupColor, groupLabel, ...handlers }: SplitPageTileProps) => {
   const footer = resolveFooter(discarded, groupColor, groupLabel)
 
   return (
@@ -57,8 +59,13 @@ const SplitPageTile = ({ pdf, pageNumber, selected, discarded, groupColor, group
           <PdfPageThumbnail pdf={pdf} pageNumber={pageNumber} width={140} />
         </Box>
         <Box sx={{ width: '100%', px: 1.5, py: 1, bgcolor: footer.bgcolor, color: footer.color }}>
-          <Typography variant='caption' noWrap sx={{ display: 'block', fontWeight: 600, color: 'inherit' }}>
+          <Typography
+            variant='caption'
+            noWrap
+            sx={{ display: 'flex', alignItems: 'center', gap: 0.5, fontWeight: 600, color: 'inherit' }}
+          >
             Hoja {pageNumber}
+            {signed && <Icon icon='tabler:signature' fontSize={14} aria-label='Hoja firmada' />}
           </Typography>
           <Typography
             variant='caption'

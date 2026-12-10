@@ -9,6 +9,7 @@ import {
   DocumentSigningNotice,
   DocumentSigningOverlay
 } from 'src/components/signature/DocumentSigningControls'
+import PageSignatureChip from 'src/components/signature/PageSignatureChip'
 import SignedDocumentChip from 'src/components/signature/SignedDocumentChip'
 import type { PdfPagePreviewState } from 'src/hooks/usePdfPagePreview'
 import type { PdfDocumentProxy } from 'src/lib/pdf/pdfjsLoader'
@@ -76,15 +77,16 @@ const SplitPagePreviewDialog = ({ pdf, pageCount, preview, splitSigning, getPage
               label={discarded ? 'Descartada' : (group?.label ?? 'Sin asignar')}
               sx={group?.color && !discarded ? { bgcolor: group.color, color: 'common.white' } : undefined}
             />
+            <PageSignatureChip signatureInfo={signatureInfo} page={page} />
             {isSigned && <SignedDocumentChip signatureInfo={signatureInfo} />}
           </>
         }
-        notice={<DocumentSigningNotice signing={signing} />}
+        notice={<DocumentSigningNotice signing={signing} page={page} />}
         renderPageOverlay={currentPage => <DocumentSigningOverlay signing={signing} page={currentPage} />}
         actions={
           <>
             {!signing.placing && pageActions}
-            {canSign && <DocumentSigningActions signing={signing} />}
+            {canSign && <DocumentSigningActions signing={signing} page={page} />}
           </>
         }
       />

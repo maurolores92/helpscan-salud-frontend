@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from 'src/store'
 import { fetchDocumentTypes } from 'src/store/apps/benefitCatalog'
@@ -24,7 +24,9 @@ export const useSplitWorkspace = (documentId: number | null, initialCaseFileId: 
   const [document, setDocument] = useState<DocumentItem | null>(null)
   const [appliedKey, setAppliedKey] = useState<string | null>(null)
 
-  const pdf = usePdfDocumentProxy(documentId)
+  // Sube al firmar hojas: el PDF cambia pero el documento es el mismo.
+  const [pdfRevision, setPdfRevision] = useState(0)
+  const pdf = usePdfDocumentProxy(documentId, pdfRevision)
   const selection = usePageSelection()
   const discarded = useDiscardedPages(documentId)
   const groups = useSplitGroups(pdf.pageCount, discarded.discardedPages)
@@ -52,14 +54,24 @@ export const useSplitWorkspace = (documentId: number | null, initialCaseFileId: 
     save.markSaved(saved)
   }
 
-  useEffect(() => {
-    dispatch(fetchDocumentTypes())
+  const loadDocument = useCallback(() => {
     if (!documentId) return
     dispatch(fetchDocumentById(documentId))
       .unwrap()
       .then(result => setDocument(result as DocumentItem))
       .catch(() => setDocument(null))
   }, [dispatch, documentId])
+
+  useEffect(() => {
+    dispatch(fetchDocumentTypes())
+    loadDocument()
+  }, [dispatch, loadDocument])
+
+  /** Después de sumar firmas al mismo documento: se vuelven a leer sus datos y su PDF. */
+  const reloadSignedDocument = () => {
+    loadDocument()
+    setPdfRevision(revision => revision + 1)
+  }
 
   const typeNames = useMemo(() => new Map(documentTypes.map(type => [type.id, type.name])), [documentTypes])
   const typeOptions = useMemo(() => (detail && documentId ? buildCaseFileTypeOptions(detail, documentId) : []), [detail, documentId])
@@ -99,7 +111,8 @@ export const useSplitWorkspace = (documentId: number | null, initialCaseFileId: 
     removeSelectionFromGroups: withSelection(groups.removePages),
     discardSelection: () => discarded.requestDiscard(selection.selected),
     restoreSelection,
-    confirmDiscard
+    confirmDiscard,
+    reloadSignedDocument
   }
 }
 

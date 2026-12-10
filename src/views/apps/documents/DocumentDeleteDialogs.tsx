@@ -9,10 +9,16 @@ interface DocumentDeleteDialogsProps {
   onCancelDelete: () => void
   bulkOpen: boolean
   bulkCount: number
+  bulkSignedCount: number
   isBulkDeleting: boolean
   onConfirmBulkDelete: () => void
   onCancelBulkDelete: () => void
 }
+
+const signedWarning = (count: number) =>
+  count === 1
+    ? 'Hay 1 documento con firma electrónica. Al eliminarlo se pierde también la firma.'
+    : `Hay ${count} documentos con firma electrónica. Al eliminarlos se pierden también sus firmas.`
 
 /** Confirmaciones de eliminación individual y masiva de documentos. */
 const DocumentDeleteDialogs = (props: DocumentDeleteDialogsProps) => (
@@ -23,6 +29,7 @@ const DocumentDeleteDialogs = (props: DocumentDeleteDialogsProps) => (
       content={`¿Seguro que querés eliminar permanentemente "${props.docToDelete?.originalName}"? Se borrará el archivo de la bóveda y se liberará espacio en tu plan.`}
       confirmText='Sí, eliminar'
       cancelText='Cancelar'
+      warning={props.docToDelete?.signedAt ? 'Este documento tiene firma electrónica. Al eliminarlo se pierde también la firma.' : undefined}
       color='error'
       loading={props.isDeleting}
       onConfirm={props.onConfirmDelete}
@@ -34,6 +41,7 @@ const DocumentDeleteDialogs = (props: DocumentDeleteDialogsProps) => (
       content={`¿Seguro que querés eliminar permanentemente los ${props.bulkCount} documentos seleccionados? Se borrarán los archivos de la bóveda. Esta operación no se puede deshacer.`}
       confirmText={`Sí, eliminar ${props.bulkCount} documentos`}
       cancelText='Cancelar'
+      warning={props.bulkSignedCount > 0 ? signedWarning(props.bulkSignedCount) : undefined}
       color='error'
       loading={props.isBulkDeleting}
       onConfirm={props.onConfirmBulkDelete}

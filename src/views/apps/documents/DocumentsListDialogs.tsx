@@ -39,6 +39,7 @@ const DocumentsListDialogs = ({ manager: m, previewInitialTab }: DocumentsListDi
       onCancelDelete={() => m.setDocToDelete(null)}
       bulkOpen={m.isBulkDeleteOpen}
       bulkCount={m.selectedRowIds.length}
+      bulkSignedCount={m.data.filter(doc => doc.signedAt && m.selectedRowIds.includes(doc.id)).length}
       isBulkDeleting={m.isBulkDeleting}
       onConfirmBulkDelete={m.handleBulkDeleteConfirm}
       onCancelBulkDelete={() => m.setIsBulkDeleteOpen(false)}

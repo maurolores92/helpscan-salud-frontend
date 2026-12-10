@@ -6,12 +6,15 @@ import DialogActions from '@mui/material/DialogActions'
 import DialogContentText from '@mui/material/DialogContentText'
 import Button from '@mui/material/Button'
 import Box from '@mui/material/Box'
+import Alert from '@mui/material/Alert'
 import Icon from 'src/@core/components/icon'
 
 interface ConfirmActionDialogProps {
   open: boolean
   title: string
   content: string
+  /** Aviso adicional destacado debajo del contenido (no bloquea la confirmación). */
+  warning?: string
   confirmText?: string
   cancelText?: string
   color?: 'primary' | 'secondary' | 'error' | 'warning' | 'info' | 'success'
@@ -25,6 +28,7 @@ export const ConfirmActionDialog: React.FC<ConfirmActionDialogProps> = ({
   open,
   title,
   content,
+  warning,
   confirmText = 'Confirmar',
   cancelText = 'Cancelar',
   color = 'primary',
@@ -59,6 +63,11 @@ export const ConfirmActionDialog: React.FC<ConfirmActionDialogProps> = ({
       </DialogTitle>
       <DialogContent>
         <DialogContentText sx={{ color: 'text.secondary' }}>{content}</DialogContentText>
+        {warning && (
+          <Alert severity='warning' sx={{ mt: 3 }}>
+            {warning}
+          </Alert>
+        )}
       </DialogContent>
       <DialogActions sx={{ pb: 3, px: 3 }}>
         <Button onClick={onCancel} color='secondary' variant='outlined' disabled={loading}>

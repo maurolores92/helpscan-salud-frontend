@@ -4,6 +4,7 @@ import { withApiError } from 'src/store/apiThunkErrors'
 import { DocumentItem } from 'src/types/apps/documentTypes'
 import {
   DocumentBundleMode,
+  DocumentPageStatus,
   SplitDocumentResponse,
   SplitSegmentPayload,
   SplitSuggestionResponse
@@ -26,6 +27,20 @@ export const suggestSplitGroups = createAsyncThunk(
   'documentTools/suggestSplit',
   withApiError((documentId: number) =>
     apiConnector.post<SplitSuggestionResponse>(`/document-tools/${documentId}/split-suggestion`, {})
+  )
+)
+
+/** Hojas descartadas del lote y hojas ya usadas en expedientes o documentos generados. */
+export const fetchDocumentPageStatus = createAsyncThunk(
+  'documentTools/fetchPageStatus',
+  withApiError((documentId: number) => apiConnector.get<DocumentPageStatus>(`/document-tools/${documentId}/page-status`))
+)
+
+/** Reemplaza la lista de hojas descartadas (las que no estén en `pages` quedan restauradas). */
+export const updateDiscardedPages = createAsyncThunk(
+  'documentTools/updateDiscardedPages',
+  withApiError(({ documentId, pages }: { documentId: number; pages: number[] }) =>
+    apiConnector.put<DocumentPageStatus>(`/document-tools/${documentId}/discarded-pages`, { pages })
   )
 )
 

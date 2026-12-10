@@ -12,13 +12,15 @@ import {
 } from '../splitGroupOperations'
 
 /** Grupos de hojas del área de trabajo (cada grupo será un documento nuevo). */
-export const useSplitGroups = (pageCount: number) => {
+export const useSplitGroups = (pageCount: number, discardedPages: number[] = []) => {
   const [groups, setGroups] = useState<SplitGroup[]>([])
   const [nextKey, setNextKey] = useState(1)
 
   const orderedGroups = useMemo(() => sortGroupsByFirstPage(groups), [groups])
   const ownership = useMemo(() => buildPageOwnership(groups), [groups])
-  const unassignedCount = pageCount - ownership.size
+  // Las hojas descartadas no se asignan: no cuentan como pendientes.
+  const discarded = useMemo(() => new Set(discardedPages), [discardedPages])
+  const unassignedCount = Math.max(pageCount - ownership.size - discarded.size, 0)
 
   const createGroup = (pages: number[], clinicalDocumentTypeId: number | null) => {
     if (!pages.length) return
@@ -28,7 +30,9 @@ export const useSplitGroups = (pageCount: number) => {
 
   /** Una hoja por grupo, para todas las hojas sin asignar (útil cuando cada hoja es un documento). */
   const createOneGroupPerUnassignedPage = () => {
-    const unassigned = Array.from({ length: pageCount }, (_, index) => index + 1).filter(page => !ownership.has(page))
+    const unassigned = Array.from({ length: pageCount }, (_, index) => index + 1).filter(
+      page => !ownership.has(page) && !discarded.has(page)
+    )
     setGroups(prev =>
       unassigned.reduce(
         (acc, page, index) => createGroupWithPages(acc, `group-${nextKey + index}`, [page], null),

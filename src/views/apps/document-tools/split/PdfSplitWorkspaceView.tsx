@@ -6,16 +6,16 @@ import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
 import CircularProgress from '@mui/material/CircularProgress'
 import Grid from '@mui/material/Grid'
-import { useTheme } from '@mui/material/styles'
 import Link from 'next/link'
 import Icon from 'src/@core/components/icon'
-import ConfirmActionDialog from 'src/components/common/ConfirmActionDialog'
+import { usePageGroupLookup } from './hooks/usePageGroupLookup'
+import { usePagePreview } from './hooks/usePagePreview'
 import { useSplitWorkspace } from './hooks/useSplitWorkspace'
 import SplitCaseFilePicker from './SplitCaseFilePicker'
 import SplitDocumentTypesPanel from './SplitDocumentTypesPanel'
-import { resolveGroupColor, resolveGroupLabel } from './splitGroupPalette'
-import SplitPageTile from './SplitPageTile'
+import SplitPageGrid from './SplitPageGrid'
 import SplitSelectionToolbar from './SplitSelectionToolbar'
+import SplitWorkspaceDialogs from './SplitWorkspaceDialogs'
 
 /** Área de trabajo para asociar las hojas de un PDF escaneado a los tipos de documento de un expediente. */
 interface PdfSplitWorkspaceViewProps {
@@ -25,11 +25,10 @@ interface PdfSplitWorkspaceViewProps {
 }
 
 const PdfSplitWorkspaceView = ({ documentId, initialCaseFileId = null }: PdfSplitWorkspaceViewProps) => {
-  const theme = useTheme()
   const workspace = useSplitWorkspace(documentId, initialCaseFileId)
-  const { pdf, selection, groups, suggestion } = workspace
-
-  const { typeNames, caseFile, save } = workspace
+  const { pdf, selection, groups, suggestion, typeNames, caseFile, save, discarded } = workspace
+  const getPageGroup = usePageGroupLookup(groups.groups, groups.ownership, typeNames)
+  const preview = usePagePreview(pdf.pageCount)
 
   if (!documentId) return <Alert severity='error'>Documento inválido</Alert>
 
@@ -52,8 +51,15 @@ const PdfSplitWorkspaceView = ({ documentId, initialCaseFileId = null }: PdfSpli
       <Grid size={{ xs: 12, md: 8 }}>
         <SplitSelectionToolbar
           selectedCount={selection.selected.length}
+          selectedDiscardedCount={selection.selected.filter(discarded.isDiscarded).length}
+          discardedCount={discarded.discardedPages.length}
+          showDiscarded={discarded.showDiscarded}
+          busy={discarded.saving}
           onRemoveFromGroups={workspace.removeSelectionFromGroups}
+          onDiscard={workspace.discardSelection}
+          onRestore={workspace.restoreSelection}
           onClear={selection.clearSelection}
+          onToggleShowDiscarded={discarded.toggleShowDiscarded}
         />
         {pdf.error && <Alert severity='error' sx={{ mt: 4 }}>{pdf.error}</Alert>}
         {pdf.loading && (
@@ -62,24 +68,20 @@ const PdfSplitWorkspaceView = ({ documentId, initialCaseFileId = null }: PdfSpli
           </Box>
         )}
         {pdf.pdf && (
-          <Box sx={{ mt: 4, display: 'grid', gap: 3, gridTemplateColumns: 'repeat(auto-fill, minmax(146px, 1fr))' }}>
-            {Array.from({ length: pdf.pageCount }, (_, index) => index + 1).map(page => {
-              const owner = groups.ownership.get(page)
-              const ownerIndex = owner ? groups.groups.findIndex(group => group.key === owner.key) : -1
-
-              return (
-                <SplitPageTile
-                  key={page}
-                  pdf={pdf.pdf!}
-                  pageNumber={page}
-                  selected={selection.isSelected(page)}
-                  groupColor={owner ? resolveGroupColor(theme, groups.groups, owner.key) : null}
-                  groupLabel={owner ? resolveGroupLabel(owner, ownerIndex, typeNames) : null}
-                  onToggle={selection.togglePage}
-                />
-              )
-            })}
-          </Box>
+          <SplitPageGrid
+            pdf={pdf.pdf}
+            pageCount={pdf.pageCount}
+            selected={selection.selected}
+            isSelected={selection.isSelected}
+            isDiscarded={discarded.isDiscarded}
+            showDiscarded={discarded.showDiscarded}
+            getPageGroup={getPageGroup}
+            onToggle={selection.togglePage}
+            onSelectPages={selection.selectPages}
+            onPreview={preview.open}
+            onDiscard={workspace.discardSelection}
+            onRestore={page => void discarded.restorePages([page])}
+          />
         )}
       </Grid>
 
@@ -93,7 +95,7 @@ const PdfSplitWorkspaceView = ({ documentId, initialCaseFileId = null }: PdfSpli
           selectedCount={selection.selected.length}
           unassignedCount={groups.unassignedCount}
           dirty={save.dirty}
-          saving={save.saving}
+          saving={save.saving || workspace.unassignedPrompt.busy}
           suggesting={suggestion.suggesting}
           onSuggest={suggestion.request}
           onAssignSelectionToType={workspace.createGroupFromSelection}
@@ -102,20 +104,11 @@ const PdfSplitWorkspaceView = ({ documentId, initialCaseFileId = null }: PdfSpli
           onChangeTitle={(key, title) => groups.updateGroup(key, { title })}
           onDelete={groups.deleteGroup}
           onOneGroupPerPage={groups.createOneGroupPerUnassignedPage}
-          onSave={save.save}
+          onSave={workspace.unassignedPrompt.requestSave}
         />
       </Grid>
 
-      <ConfirmActionDialog
-        open={suggestion.confirmOpen}
-        title='¿Reemplazar los grupos actuales?'
-        content='La sugerencia de la IA reemplaza los grupos que armaste. Después podés corregirla antes de guardar.'
-        confirmText='Sugerir con IA'
-        icon='tabler:sparkles'
-        onConfirm={suggestion.confirm}
-        onCancel={suggestion.cancel}
-      />
-
+      <SplitWorkspaceDialogs workspace={workspace} preview={preview} getPageGroup={getPageGroup} />
     </Grid>
   )
 }

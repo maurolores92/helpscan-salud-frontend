@@ -16,13 +16,14 @@ export const useSplitSave = (documentId: number | null, detail: CaseFileDetail |
   const [savedKey, setSavedKey] = useState(() => serializeGroups([]))
   const [saving, setSaving] = useState(false)
 
-  const save = async () => {
-    if (!documentId || !detail) return
+  /** Guarda la asociación; devuelve si se pudo guardar. */
+  const save = async (): Promise<boolean> => {
+    if (!documentId || !detail) return false
     const { selections, unmatched } = groupsToSelections(groups, detail)
     if (unmatched) {
       toast.error(`${unmatched} ${unmatched === 1 ? 'grupo no tiene' : 'grupos no tienen'} un tipo de documento del expediente`)
 
-      return
+      return false
     }
     setSaving(true)
     try {
@@ -31,8 +32,12 @@ export const useSplitSave = (documentId: number | null, detail: CaseFileDetail |
       toast.success('Hojas asociadas guardadas en el expediente')
       if (result.progress.isComplete) toast.success('¡Expediente completo! Ya podés generar los documentos desde el expediente.')
       onSaved()
+
+      return true
     } catch (err) {
       toast.error(getRejectionMessage(err, 'No se pudo guardar la asociación'))
+
+      return false
     } finally {
       setSaving(false)
     }

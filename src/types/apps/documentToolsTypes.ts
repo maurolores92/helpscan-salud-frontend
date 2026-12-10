@@ -58,3 +58,16 @@ export interface BundleItem {
   subtitle: string
   pageCount: number | null
 }
+
+/** Hoja del lote ya usada: en una selección de un expediente o dentro de un documento generado (`caseFileId` null). */
+export interface PageUsage {
+  page: number
+  caseFileId: number | null
+}
+
+/** Estado de las hojas de un lote: descartadas (descarte lógico, el PDF no cambia) y ya usadas. */
+export interface DocumentPageStatus {
+  pageCount: number | null
+  discardedPages: number[]
+  usedPages: PageUsage[]
+}

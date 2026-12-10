@@ -30,6 +30,8 @@ export interface DocumentItem {
   pageCount?: number | null
   /** Hojas del documento ya asociadas a expedientes (selecciones o documentos generados). */
   assignedPageCount?: number | string | null
+  /** Hojas descartadas del lote (descarte lógico: el PDF no se modifica). */
+  discardedPages?: number[] | null
   source: DocumentSource
   sourceEmailId?: number | null
   ftpDeviceId?: number | null

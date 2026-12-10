@@ -4,10 +4,10 @@ import Icon from 'src/@core/components/icon'
 import { DocumentItem } from 'src/types/apps/documentTypes'
 import { formatDocumentTypeLabel } from './documentTypePresentation'
 
-/** Hojas de un lote ya asociadas a expedientes (solo si el lote está parcialmente clasificado). */
+/** Hojas de un lote ya asociadas a expedientes (solo si el lote está parcialmente clasificado). Las descartadas no cuentan. */
 const resolvePartialAssignment = (row: DocumentItem) => {
   const assigned = Number(row.assignedPageCount ?? 0)
-  const total = Number(row.pageCount ?? 0)
+  const total = Number(row.pageCount ?? 0) - (row.discardedPages?.length ?? 0)
 
   return assigned > 0 && total > assigned ? { assigned, total } : null
 }

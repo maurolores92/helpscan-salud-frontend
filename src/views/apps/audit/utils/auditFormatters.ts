@@ -1,3 +1,5 @@
+import { ThemeColor } from 'src/@core/layouts/types'
+
 export const actionColors: Record<string, string> = {
   CREATE: 'success',
   UPDATE: 'warning',
@@ -96,3 +98,13 @@ export const splitDateAndTime = (dateStr?: string | Date): { date: string; time:
     return { date: '-', time: '-' }
   }
 }
+
+/** Color del chip de rol (mismo criterio en la tabla y en el detalle). */
+const ROLE_CHIP_COLORS: Record<string, ThemeColor> = {
+  company_admin: 'secondary',
+  admin: 'secondary',
+  superadmin: 'error',
+  user: 'primary'
+}
+
+export const roleChipColor = (roleSlug?: string | null): ThemeColor => ROLE_CHIP_COLORS[roleSlug || 'user'] || 'primary'

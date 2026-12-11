@@ -8,18 +8,10 @@ import { GridColDef } from '@mui/x-data-grid'
 import CustomChip from 'src/@core/components/mui/chip'
 import CustomAvatar from 'src/@core/components/mui/avatar'
 import Icon from 'src/@core/components/icon'
-import { ThemeColor } from 'src/@core/layouts/types'
 import { getInitials } from 'src/@core/utils/get-initials'
 import { getImageUrl } from 'src/utils/api-url'
 import DateTimeCell from '../components/DateTimeCell'
-import { actionColors, actionLabels, formatEntityCategory } from '../utils/auditFormatters'
-
-const ROLE_CHIP_COLORS: Record<string, ThemeColor> = {
-  company_admin: 'secondary',
-  admin: 'secondary',
-  superadmin: 'error',
-  user: 'primary'
-}
+import { actionColors, actionLabels, formatEntityCategory, roleChipColor } from '../utils/auditFormatters'
 
 const renderActorAvatar = (user: any) => {
   const imgSrc = user?.image ? getImageUrl(`users/${user.image}`) : user?.avatar || null
@@ -106,7 +98,7 @@ export const buildAuditColumns = (
           size='small'
           skin='light'
           label={roleName}
-          color={ROLE_CHIP_COLORS[roleSlug] || 'primary'}
+          color={roleChipColor(roleSlug)}
           sx={{ fontWeight: 600, textTransform: 'capitalize' }}
         />
       )

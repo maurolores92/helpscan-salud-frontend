@@ -16,9 +16,9 @@ import Collapse from '@mui/material/Collapse'
 
 // ** Custom Components
 import CustomChip from 'src/@core/components/mui/chip'
-import CustomAvatar from 'src/@core/components/mui/avatar'
 import Icon from 'src/@core/components/icon'
-import { getInitials } from 'src/@core/utils/get-initials'
+
+import AuditActorCard from './AuditActorCard'
 
 // ** Utils Import
 import { actionColors, actionLabels, formatEntityCategory, splitDateAndTime } from '../utils/auditFormatters'
@@ -38,13 +38,6 @@ export const AuditDetailModal = ({ open, onClose, audit }: Props) => {
   const categoryLabel = formatEntityCategory(audit.entity)
   const actionLabel = actionLabels[audit.action] || audit.actionLabel || audit.action
   const actionColor = actionColors[audit.action] || 'primary'
-
-  // Resolver usuario responsable
-  const userName = audit.user
-    ? `${audit.user.name || ''} ${audit.user.lastName || ''}`.trim()
-    : audit.userName || (audit.userId ? `Usuario ID #${audit.userId}` : 'Sistema')
-  const userEmail = audit.user?.email || '-'
-  const userRole = audit.user?.role?.name || 'Sistema'
 
   // Parsear payload si viene como string
   let parsedPayload: any = null
@@ -155,31 +148,7 @@ export const AuditDetailModal = ({ open, onClose, audit }: Props) => {
 
           {/* 2. Usuario Responsable */}
           <Grid size={{ xs: 12, sm: 6 }}>
-            <Card variant='outlined' sx={{ p: 2.5, borderRadius: 2, height: '100%' }}>
-              <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 700, mb: 1.5, display: 'block' }}>
-                USUARIO RESPONSABLE
-              </Typography>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                <CustomAvatar color='primary' sx={{ width: 44, height: 44, fontWeight: 700 }}>
-                  {getInitials(userName)}
-                </CustomAvatar>
-                <Box sx={{ overflow: 'hidden' }}>
-                  <Typography variant='subtitle2' noWrap sx={{ fontWeight: 700 }}>
-                    {userName}
-                  </Typography>
-                  <Typography variant='caption' noWrap sx={{ color: 'text.secondary', display: 'block' }}>
-                    {userEmail}
-                  </Typography>
-                  <CustomChip
-                    rounded
-                    size='small'
-                    color='info'
-                    label={userRole}
-                    sx={{ mt: 0.5, height: 18, fontSize: '0.68rem', fontWeight: 600 }}
-                  />
-                </Box>
-              </Box>
-            </Card>
+            <AuditActorCard audit={audit} />
           </Grid>
 
           {/* 3. Datos de Conexión */}

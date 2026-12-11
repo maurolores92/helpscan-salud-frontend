@@ -5,6 +5,7 @@ import CardContent from '@mui/material/CardContent'
 import Divider from '@mui/material/Divider'
 import Typography from '@mui/material/Typography'
 import Link from 'next/link'
+import EntityHistoryButton from 'src/components/audit/EntityHistoryButton'
 import { OUTPUT_MODE_OPTIONS } from 'src/types/apps/benefitCatalogTypes'
 import { CaseFileDetail } from 'src/types/apps/caseFileTypes'
 import { formatCaseFilePatient, formatCaseFilePatientId, formatServicePeriod } from '../caseFileFormatters'
@@ -32,6 +33,14 @@ const CaseFileSummaryCard = ({ caseFile }: { caseFile: CaseFileDetail }) => {
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
           <Typography variant='h5'>Expediente #{caseFile.id}</Typography>
           <CaseFileStatusChip status={caseFile.status} />
+        </Box>
+        <Box sx={{ mb: 3 }}>
+          <EntityHistoryButton
+            subject='case-files'
+            entityId={caseFile.id}
+            title={`Historial del expediente #${caseFile.id}`}
+            subtitle={`${formatCaseFilePatient(caseFile.patient)} · creación, carga de datos, documentos y firmas`}
+          />
         </Box>
         <ChecklistProgressBar progress={caseFile.progress} />
         <Divider sx={{ my: 4 }} />

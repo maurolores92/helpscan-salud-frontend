@@ -7,6 +7,7 @@ import Chip from '@mui/material/Chip'
 import CircularProgress from '@mui/material/CircularProgress'
 import Typography from '@mui/material/Typography'
 import Icon from 'src/@core/components/icon'
+import EntityHistoryButton from 'src/components/audit/EntityHistoryButton'
 import { Patient } from 'src/types/apps/patientTypes'
 import {
   calculateAge,
@@ -62,8 +63,16 @@ const PatientSummaryCard = ({ patient, canEdit, togglingStatus, onEdit, onToggle
           </Box>
         </Box>
 
-        {canEdit && (
-          <Box sx={{ display: 'flex', gap: 2 }}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+          <EntityHistoryButton
+            subject='patients'
+            entityId={patient.id}
+            title='Historial del paciente'
+            entityLabel={formatPatientFullName(patient)}
+            subtitle={`${formatPatientFullName(patient)} · altas, cambios, documentos, expedientes y firmas`}
+          />
+          {canEdit && (
+            <>
             <Button
               variant='outlined'
               color={patient.isActive ? 'warning' : 'success'}
@@ -82,8 +91,9 @@ const PatientSummaryCard = ({ patient, canEdit, togglingStatus, onEdit, onToggle
             <Button variant='contained' onClick={onEdit} startIcon={<Icon icon='tabler:edit' />}>
               Editar
             </Button>
-          </Box>
-        )}
+            </>
+          )}
+        </Box>
       </CardContent>
     </Card>
   )

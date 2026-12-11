@@ -15,6 +15,8 @@ export interface DocumentActionHandlers {
   onAssignPatient?: (doc: DocumentItem) => void
   /** Generar el expediente del paciente a partir del PDF (omitir sin permiso sobre expedientes). */
   onCreateCaseFile?: (doc: DocumentItem) => void
+  /** Ver el historial del documento (omitir si el usuario no puede ver la auditoría). */
+  onShowHistory?: (doc: DocumentItem) => void
 }
 
 interface DocumentActionsCellProps {
@@ -57,6 +59,13 @@ export const DocumentActionsCell = ({ row, handlers }: DocumentActionsCellProps)
         <Tooltip title='Separar hojas en documentos'>
           <IconButton size='small' aria-label='Separar hojas' color='info' onClick={() => handlers.onSplit?.(row)}>
             <Icon icon='tabler:cut' fontSize={19} />
+          </IconButton>
+        </Tooltip>
+      )}
+      {handlers.onShowHistory && (
+        <Tooltip title='Historial'>
+          <IconButton size='small' aria-label='Ver historial' onClick={() => handlers.onShowHistory?.(row)}>
+            <Icon icon='tabler:history' fontSize={19} />
           </IconButton>
         </Tooltip>
       )}

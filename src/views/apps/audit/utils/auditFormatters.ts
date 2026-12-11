@@ -8,7 +8,11 @@ export const actionColors: Record<string, string> = {
   LOGIN: 'info',
   LOGOUT: 'secondary',
   READ: 'secondary',
-  STATUS_CHANGE: 'primary'
+  STATUS_CHANGE: 'primary',
+  DOWNLOAD: 'secondary',
+  SIGN: 'success',
+  ATTACH: 'info',
+  DETACH: 'warning'
 }
 
 export const actionLabels: Record<string, string> = {
@@ -21,7 +25,11 @@ export const actionLabels: Record<string, string> = {
   LOGIN: 'Inicio de sesión',
   LOGOUT: 'Cierre de sesión',
   READ: 'Consulta',
-  STATUS_CHANGE: 'Cambio de estado'
+  STATUS_CHANGE: 'Cambio de estado',
+  DOWNLOAD: 'Descarga',
+  SIGN: 'Firma',
+  ATTACH: 'Documento adjuntado',
+  DETACH: 'Documento quitado'
 }
 
 export const formatEntityCategory = (entity?: string): string => {
@@ -43,6 +51,15 @@ export const formatEntityCategory = (entity?: string): string => {
     plans: 'Planes y Cupos',
     notification: 'Notificaciones',
     notifications: 'Notificaciones',
+    patient: 'Pacientes',
+    patients: 'Pacientes',
+    casefile: 'Expedientes',
+    clinicaldocumenttype: 'Tipos de documento',
+    benefittype: 'Tipos de prestación',
+    companyemailchannel: 'Canales',
+    companywhatsappchannel: 'Canales',
+    companytelegramchannel: 'Canales',
+    emailmessage: 'Canales',
     auth: 'Autenticación',
     session: 'Sesión'
   }

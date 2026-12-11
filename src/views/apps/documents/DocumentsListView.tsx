@@ -18,6 +18,8 @@ import DocumentsDataGrid from './DocumentsDataGrid'
 import { buildDocumentsColumns } from './DocumentsListColumns'
 import { useDocumentsManager } from './hooks/useDocumentsManager'
 import { AbilityContext } from 'src/layouts/components/acl/Can'
+import EntityHistoryDrawer from 'src/components/audit/EntityHistoryDrawer'
+import { DocumentItem } from 'src/types/apps/documentTypes'
 
 export const DocumentsListView = () => {
   const m = useDocumentsManager()
@@ -28,6 +30,8 @@ export const DocumentsListView = () => {
   const canUpload = ability?.can('upload', 'documents') ?? false
   const canAssignCaseFile = ability?.can('update', 'case_files') ?? false
   const canCreateCaseFile = canUpload && (ability?.can('create', 'case_files') ?? false)
+  const canViewHistory = ability?.can('read', 'audits') ?? false
+  const [historyDoc, setHistoryDoc] = useState<DocumentItem | null>(null)
   const workspace = useDocumentCaseFileWorkspace({ rows: m.data, selectedRowIds: m.selectedRowIds, reload: m.loadData })
   const { accept: acceptSuggestions } = workspace.suggestions
   const { openForDocument: openAssignPatient } = workspace.assignPatient
@@ -44,7 +48,8 @@ export const DocumentsListView = () => {
         onDelete: doc => setDocToDelete(doc),
         onSplit: canUpload ? doc => router.push(`/documents/${doc.id}/split`) : undefined,
         onAssignPatient: canUpload ? openAssignPatient : undefined,
-        onCreateCaseFile: canCreateCaseFile ? openCaseFileCreation : undefined
+        onCreateCaseFile: canCreateCaseFile ? openCaseFileCreation : undefined,
+        onShowHistory: canViewHistory ? setHistoryDoc : undefined
       }),
     [
       setPreviewDoc,
@@ -52,6 +57,7 @@ export const DocumentsListView = () => {
       setDocToDelete,
       canUpload,
       canCreateCaseFile,
+      canViewHistory,
       router,
       openAssignPatient,
       openCaseFileCreation
@@ -148,6 +154,15 @@ export const DocumentsListView = () => {
       />
 
       <DocumentCaseFileCreationDialog creation={workspace.caseFileCreation} />
+
+      <EntityHistoryDrawer
+        open={Boolean(historyDoc)}
+        subject='documents'
+        entityId={historyDoc?.id ?? null}
+        title='Historial del documento'
+        subtitle={historyDoc?.title || historyDoc?.originalName}
+        onClose={() => setHistoryDoc(null)}
+      />
 
       <AssignPatientDialog
         open={workspace.assignPatient.open}

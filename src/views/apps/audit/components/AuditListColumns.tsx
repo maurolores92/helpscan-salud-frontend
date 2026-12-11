@@ -14,11 +14,11 @@ import { getImageUrl } from 'src/utils/api-url'
 import DateTimeCell from '../components/DateTimeCell'
 import { actionColors, actionLabels, formatEntityCategory } from '../utils/auditFormatters'
 
-const userRoleObj: Record<string, { icon: string; color: ThemeColor }> = {
-  company_admin: { icon: 'tabler:building-shield', color: 'secondary' },
-  admin: { icon: 'tabler:device-laptop', color: 'secondary' },
-  superadmin: { icon: 'tabler:star', color: 'error' },
-  user: { icon: 'tabler:user', color: 'primary' }
+const ROLE_CHIP_COLORS: Record<string, ThemeColor> = {
+  company_admin: 'secondary',
+  admin: 'secondary',
+  superadmin: 'error',
+  user: 'primary'
 }
 
 const renderActorAvatar = (user: any) => {
@@ -101,17 +101,14 @@ export const buildAuditColumns = (
       const roleSlug = role?.slug || 'user'
 
       return (
-        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-          <CustomAvatar
-            sx={{ mr: 3, width: 30, height: 30 }}
-            color={userRoleObj[roleSlug]?.color || 'primary'}
-          >
-            <Icon icon={userRoleObj[roleSlug]?.icon || 'tabler:user'} />
-          </CustomAvatar>
-          <Typography noWrap sx={{ color: 'text.secondary', textTransform: 'capitalize' }}>
-            {roleName}
-          </Typography>
-        </Box>
+        <CustomChip
+          rounded
+          size='small'
+          skin='light'
+          label={roleName}
+          color={ROLE_CHIP_COLORS[roleSlug] || 'primary'}
+          sx={{ fontWeight: 600, textTransform: 'capitalize' }}
+        />
       )
     }
   },
